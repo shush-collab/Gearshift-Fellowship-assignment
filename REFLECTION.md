@@ -2,20 +2,26 @@
 
 ## Section A - Explaining the Reward Function
 
+
+*Explain what your reward function is doing to someone with deep knowledge of cognitive psychology but no RL background. No jargon without definition. Aim for what you could say out loud in about 10 minutes.*
+
 The reward function scores how informative the latest trial was for estimating the participant's cognitive state.
 
 In this implementation, the measurement-quality score is highest when accuracy is between 65 and 80 percent, normalized reaction time is between 0.35 and 0.65, and the trial is completed. Values outside those ranges are not treated as useless immediately; their score falls off gradually as they move away from the informative band. The idea is that near-perfect performance and collapsed performance are both weak measurement regimes, even though for different reasons.
 
 The environment reward is:
 
-```text
 measurement_quality_score - 0.05 * mean(abs(action))
+```text
 ```
 
 The first term is the informativeness score. The second term is a small penalty for large configuration changes, because a participant-facing task should not jump sharply between settings unless the evidence justifies it. The mock engine still logs raw `performance`, but the environment does not optimize it. Optimizing performance directly would push the task toward easier settings, which would make the data less useful for latent-state estimation.
 
 I used cognitive load as the default latent construct. The current estimator treats lower recent accuracy, slower recent responses, and non-completion as evidence of higher load. I kept that layer swappable through `LatentStateEstimator` because the actual construct is intentionally open; another study could replace it with fatigue, arousal, attentional control, or a study-specific state without changing the environment boundary.
 
+
+
+*Which assumption in your reward function are you most worried about, and why?*
 The assumption I am most worried about is the fixed informative band. Accuracy between 65 and 80 percent and normalized reaction time between 0.35 and 0.65 are defensible for a mock environment, but real participants differ in baseline speed, motor skill, prior familiarity, fatigue, and hardware latency. In a real study, I would want these ranges to be calibrated per participant and tied to uncertainty in the latent-state estimate, rather than treated as universal thresholds.
 
 ## Section B - Three Questions
