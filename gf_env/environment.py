@@ -31,10 +31,11 @@ class GFEnvironment(gym.Env):
 
         self.action_scale = 0.10
 
-        # Continuous delta actions match adaptive reconfiguration, the policy nudges the next trial up/down instead of replacing the whole config.
+# Actions are continuous deltas because the adaptive system should nudge the next trial configuration, not replace it with a disconnected preset.
+# It includes the last trial, recent summaries, latent estimate, quality, and current config because those are enough to choose the next trial.
+
         self.action_space = spaces.Box(-1.0, 1.0, shape=(4,), dtype=np.float32)
 
-        # A flat Box keeps Stable-Baselines3 integration simple. The vector contains last behavior, recent behavior, a swappable latent-state estimate, quality, config.
         self.observation_space = spaces.Box(0.0, 1.0, shape=(11,), dtype=np.float32)
 
         super().reset(seed=seed)
